@@ -1,0 +1,141 @@
+# 计算机科学 / 机器学习领域配置
+# 适用于：算法机制解释、模型改进假设、系统设计假设
+
+domain_id: "cs-ml"
+domain_name: "计算机科学与机器学习"
+description: "聚焦算法机制、模型行为解释、系统性能改进的假设锤炼，强调可复现性和消融验证"
+
+literature:
+  primary_sources:
+    - type: "semantic_scholar"
+      config:
+        fields_of_study: ["Computer Science", "Machine Learning"]
+        max_results: 15
+    - type: "arxiv"
+      config:
+        categories: ["cs.LG", "cs.CL", "cs.AI", "cs.CV"]
+    - type: "websearch"
+      config:
+        query_suffix: "site:arxiv.org OR site:openreview.net OR site:aclanthology.org"
+  search_strategy:
+    core_query_template: "{goal} mechanism analysis ablation"
+    expansion_template: "{method} {task} improvement"
+    cross_domain_template: "{technique} {other_domain} transfer"
+  citation_format: "standard"
+  quality_tiers:
+    high: ["NeurIPS", "ICML", "ICLR", "ACL", "CVPR", "Nature Machine Intelligence"]
+    medium: ["AAAI", "EMNLP", "ECCV", "JMLR", "TMLR"]
+    low: ["arXiv preprint", "workshop papers"]
+
+evaluation:
+  dimensions:
+    - name: "novelty"
+      weight: 0.20
+      description: "超越现有方法的创新程度"
+    - name: "correctness"
+      weight: 0.25
+      description: "理论推导正确、不违反已知结论"
+    - name: "testability"
+      weight: 0.25
+      description: "能否通过实验/消融验证"
+    - name: "impact"
+      weight: 0.15
+      description: "若成立，对领域理解或实践的推动"
+    - name: "grounding"
+      weight: 0.10
+      description: "与已有实验证据的衔接"
+    - name: "safety"
+      weight: 0.05
+      description: "伦理和安全考量（偏见、滥用风险）"
+  extra_dimensions:
+    - name: "reproducibility"
+      weight: 0.15
+      description: "他人能否用公开代码和数据复现验证"
+    - name: "scalability"
+      weight: 0.10
+      description: "机制是否在不同规模/数据集上成立"
+
+evolution:
+  base_strategies:
+    simplification: 1.2
+    crossover: 1.0
+    divergence: 1.0
+    mutation: 1.2
+    analogy: 1.0
+    deepening: 1.2
+  extra_strategies:
+    - name: "ablation_design"
+      description: "为假设设计针对性消融实验"
+      trigger: "当假设涉及多个可能的贡献因素时"
+    - name: "scaling_law"
+      description: "探索假设在不同规模下的行为变化"
+      trigger: "当假设可能有规模依赖性时"
+    - name: "failure_mode"
+      description: "构造假设失败的边界条件"
+      trigger: "当假设过于乐观或缺乏边界分析时"
+
+generation:
+  required_fields:
+    - "mechanism"
+    - "testable_prediction"
+    - "proposed_ablation"
+  mode_weights:
+    literature_driven: 0.35
+    analogy_driven: 0.35
+    combinatorial: 0.30
+  domain_prompt: |
+    生成的假设应聚焦于可验证的机制解释，包含：
+    - 明确的因果主张（X 导致 Y，而非 X 与 Y 相关）
+    - 至少一个可通过消融实验验证的预测
+    - 与现有 baseline 的关系（改进/替代/补充）
+
+reflection:
+  extra_critique_points:
+    - "该假设是否可以通过简单的消融实验证伪？"
+    - "是否存在更简单的解释（奥卡姆剃刀）？"
+    - "该机制在不同数据集/模型规模上是否一致？"
+    - "是否混淆了训练技巧的效果和真正的机制改进？"
+    - "计算成本是否合理（相对于性能提升）？"
+  verification_source: "arxiv"
+
+output:
+  extra_report_sections:
+    - name: "消融实验设计"
+      description: "验证每个假设的具体实验方案"
+    - name: "计算预算估算"
+      description: "验证所需的 GPU 小时和数据需求"
+  hypothesis_extra_fields:
+    - name: "baseline_method"
+      label: "对比基线"
+    - name: "proposed_ablation"
+      label: "消融实验设计"
+    - name: "expected_metric_change"
+      label: "预期指标变化"
+    - name: "compute_requirement"
+      label: "验证所需算力"
+
+domain_knowledge:
+  key_concepts:
+    - "消融实验 (ablation study)"
+    - "scaling law"
+    - "归纳偏置 (inductive bias)"
+    - "泛化边界 (generalization bound)"
+    - "注意力机制 (attention mechanism)"
+    - "涌现能力 (emergent ability)"
+  common_hypothesis_patterns:
+    - "方法 M 的效果来自组件 C，移除 C 应导致性能下降 X%"
+    - "现象 P 在规模 S 以上出现，因为机制 M 需要足够的参数容量"
+    - "技术 A 和技术 B 的组合优于单独使用，因为它们解决正交的问题"
+    - "模型在任务 T 上失败，因为缺乏归纳偏置 I"
+  known_pitfalls:
+    - "在单一数据集上的改进不代表通用性"
+    - "超参数调优的效果可能被误归因于方法创新"
+    - "训练不稳定性可能掩盖真实的方法差异"
+    - "排行榜刷分 ≠ 真正的科学理解"
+    - "相关性实验（如 probing）不能证明因果机制"
+  gold_standard_methods:
+    - "控制变量消融实验"
+    - "多数据集/多种子交叉验证"
+    - "Scaling curve 分析"
+    - "因果干预实验（而非仅观察性分析）"
+    - "开源代码 + 完整复现脚本"

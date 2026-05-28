@@ -1,0 +1,122 @@
+# 领域配置模板
+# 复制此文件为 domains/<your-domain>.yaml，填入你的领域信息
+# 引擎会在 Phase 0 (SCOPE) 时加载对应的领域配置
+
+# === 基本信息 ===
+domain_id: ""                    # 唯一标识，如 "biomedical", "materials", "cs-ml"
+domain_name: ""                  # 显示名称
+description: ""                  # 一句话描述该领域的假设锤炼特点
+
+# === 文献源配置 ===
+# Generation Agent 和 Evolution Agent 使用
+literature:
+  primary_sources:               # 主要检索源（按优先级排列）
+    - type: "websearch"          # websearch | pubmed | arxiv | semantic_scholar | custom_mcp
+      config: {}                 # 源特定配置
+  search_strategy:
+    core_query_template: "{goal} review OR mechanism"
+    expansion_template: "{mechanism} {system}"
+    cross_domain_template: "{analogy} {other_field}"
+  citation_format: "standard"    # standard | apa | vancouver | custom
+  quality_tiers:                 # 文献质量分级
+    high: ["Nature", "Science", "Cell"]
+    medium: []
+    low: []
+
+# === 评估维度覆盖 ===
+# Reflection Agent 和 Ranking Agent 使用
+# 可以修改权重、增加维度、删除不适用的维度
+evaluation:
+  dimensions:
+    - name: "novelty"
+      weight: 0.20
+      description: "超越现有文献的创新程度"
+    - name: "correctness"
+      weight: 0.25
+      description: "逻辑自洽、不违反已知事实"
+    - name: "testability"
+      weight: 0.20
+      description: "能否设计实验验证"
+    - name: "impact"
+      weight: 0.15
+      description: "若成立，对领域的推动程度"
+    - name: "grounding"
+      weight: 0.10
+      description: "与已有证据的衔接程度"
+    - name: "safety"
+      weight: 0.10
+      description: "伦理和安全考量"
+  # 领域特有维度（追加到上面的通用维度之后）
+  extra_dimensions: []
+  #  - name: "clinical_translatability"
+  #    weight: 0.10
+  #    description: "能否转化为临床应用"
+
+# === 进化策略覆盖 ===
+# Evolution Agent 使用
+evolution:
+  # 通用策略（引擎内置，此处可调整权重）
+  base_strategies:
+    simplification: 1.0          # 简化
+    crossover: 1.0               # 组合
+    divergence: 1.0              # 发散
+    mutation: 1.0                # 变异
+    analogy: 1.0                 # 类比
+    deepening: 1.0               # 深化
+  # 领域特有策略（追加）
+  extra_strategies: []
+  #  - name: "drug_repurposing"
+  #    description: "将已有药物重定位到新适应症"
+  #    trigger: "当假设涉及已知药物的新用途时"
+
+# === Generation Agent 领域指导 ===
+generation:
+  # 假设必须包含的领域特定字段
+  required_fields: []
+  #  - "target"        # 靶点
+  #  - "pathway"       # 通路
+  #  - "disease"       # 疾病
+  # 生成模式权重调整
+  mode_weights:
+    literature_driven: 0.40
+    analogy_driven: 0.30
+    combinatorial: 0.30
+  # 领域特定的生成提示
+  domain_prompt: ""
+  # 示例: "生成的假设应聚焦于分子机制层面，包含明确的靶点-通路-表型关联"
+
+# === Reflection Agent 领域指导 ===
+reflection:
+  # 领域特有的批判维度
+  extra_critique_points: []
+  #  - "该假设的靶点是否有已知的脱靶效应？"
+  #  - "提出的机制是否与已知的信号通路矛盾？"
+  # 第二遍验证的特化源
+  verification_source: "websearch"  # websearch | pubmed | arxiv | custom
+
+# === 输出定制 ===
+output:
+  # 假设报告中的领域特定章节
+  extra_report_sections: []
+  #  - name: "实验验证建议"
+  #    description: "针对该领域的具体实验设计建议"
+  #  - name: "临床转化路径"
+  #    description: "从假设到临床应用的路径分析"
+  # 假设卡片的领域特定字段
+  hypothesis_extra_fields: []
+  #  - name: "target_gene"
+  #    label: "靶点基因"
+  #  - name: "proposed_assay"
+  #    label: "建议验证实验"
+
+# === 领域知识注入 ===
+# 在 Generation 和 Reflection 阶段注入的背景知识
+domain_knowledge:
+  # 该领域的核心概念和术语（帮助 agent 理解领域语境）
+  key_concepts: []
+  # 该领域常见的假设类型
+  common_hypothesis_patterns: []
+  # 该领域的已知陷阱（Reflection Agent 重点检查）
+  known_pitfalls: []
+  # 该领域的黄金标准实验方法
+  gold_standard_methods: []

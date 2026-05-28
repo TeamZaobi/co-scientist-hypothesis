@@ -1,0 +1,146 @@
+# 生物医学领域配置
+# 适用于：药物发现、靶点识别、疾病机制、临床转化
+
+domain_id: "biomedical"
+domain_name: "生物医学"
+description: "聚焦分子机制、药物靶点、疾病通路的假设锤炼，强调临床可转化性和安全性"
+
+literature:
+  primary_sources:
+    - type: "pubmed"
+      config:
+        max_results: 20
+        sort: "relevance"
+        date_range: "5y"
+    - type: "websearch"
+      config:
+        query_suffix: "site:nature.com OR site:cell.com OR site:nejm.org"
+  search_strategy:
+    core_query_template: "{goal} mechanism molecular pathway"
+    expansion_template: "{target} {disease} therapeutic"
+    cross_domain_template: "{mechanism} {other_disease_model}"
+  citation_format: "vancouver"
+  quality_tiers:
+    high: ["Nature", "Science", "Cell", "NEJM", "Lancet", "Nature Medicine"]
+    medium: ["PNAS", "JCI", "Nature Communications", "eLife"]
+    low: ["bioRxiv", "medRxiv", "Frontiers"]
+
+evaluation:
+  dimensions:
+    - name: "novelty"
+      weight: 0.15
+      description: "超越现有文献的创新程度"
+    - name: "correctness"
+      weight: 0.20
+      description: "与已知生物学事实一致"
+    - name: "testability"
+      weight: 0.15
+      description: "能否用现有实验技术验证"
+    - name: "impact"
+      weight: 0.15
+      description: "若成立，对疾病治疗的推动"
+    - name: "grounding"
+      weight: 0.15
+      description: "与已有临床前/临床证据的衔接"
+    - name: "safety"
+      weight: 0.20
+      description: "毒性、脱靶效应、伦理风险"
+  extra_dimensions:
+    - name: "clinical_translatability"
+      weight: 0.10
+      description: "从实验室到临床的可行路径"
+    - name: "druggability"
+      weight: 0.10
+      description: "靶点是否可成药（有已知小分子/抗体/基因治疗手段）"
+
+evolution:
+  base_strategies:
+    simplification: 0.8
+    crossover: 1.2
+    divergence: 0.8
+    mutation: 1.0
+    analogy: 1.2
+    deepening: 1.0
+  extra_strategies:
+    - name: "drug_repurposing"
+      description: "将已批准药物重定位到新适应症"
+      trigger: "当假设涉及已知药理机制的新应用时"
+    - name: "combination_therapy"
+      description: "组合两个单靶点假设为联合用药策略"
+      trigger: "当两个高分假设靶向同一通路的不同节点时"
+    - name: "biomarker_guided"
+      description: "为假设增加生物标志物分层策略"
+      trigger: "当假设的适用人群不明确时"
+
+generation:
+  required_fields:
+    - "target"
+    - "mechanism"
+    - "disease_context"
+    - "proposed_validation"
+  mode_weights:
+    literature_driven: 0.50
+    analogy_driven: 0.25
+    combinatorial: 0.25
+  domain_prompt: |
+    生成的假设应聚焦于分子机制层面，包含明确的：
+    - 靶点（基因/蛋白/通路节点）
+    - 作用机制（激活/抑制/调节）
+    - 疾病关联（因果关系或相关性证据）
+    - 可验证性（体外/体内/临床前实验设计）
+
+reflection:
+  extra_critique_points:
+    - "该靶点是否有已知的脱靶效应或毒性信号？"
+    - "提出的机制是否与已知的信号通路交叉谈话矛盾？"
+    - "是否存在已发表的阴性结果否定该方向？"
+    - "目标患者群体是否足够大以支撑临床开发？"
+    - "是否有已知的耐药机制可能限制疗效？"
+  verification_source: "pubmed"
+
+output:
+  extra_report_sections:
+    - name: "实验验证路线图"
+      description: "从体外到体内到临床前的分阶段验证计划"
+    - name: "竞争格局"
+      description: "同靶点/同通路的在研项目和已上市药物"
+    - name: "临床转化评估"
+      description: "患者群体、给药途径、安全窗口、监管路径"
+  hypothesis_extra_fields:
+    - name: "target_gene"
+      label: "靶点基因"
+    - name: "disease_indication"
+      label: "适应症"
+    - name: "proposed_modality"
+      label: "治疗模态 (小分子/抗体/基因治疗/细胞治疗)"
+    - name: "existing_drugs"
+      label: "已有同靶点药物"
+    - name: "proposed_assay"
+      label: "建议验证实验"
+
+domain_knowledge:
+  key_concepts:
+    - "靶点验证 (target validation)"
+    - "先导化合物优化 (lead optimization)"
+    - "ADMET 性质"
+    - "治疗窗口 (therapeutic window)"
+    - "生物标志物分层 (biomarker stratification)"
+    - "合成致死 (synthetic lethality)"
+    - "药物重定位 (drug repurposing)"
+  common_hypothesis_patterns:
+    - "基因 X 在疾病 Y 中过表达/突变，抑制 X 可改善表型"
+    - "通路 A 和通路 B 存在交叉谈话，联合靶向可产生协同效应"
+    - "药物 D 的已知机制可延伸到疾病 E（基于共享的分子靶点）"
+    - "表观遗传修饰 M 驱动细胞状态转换，逆转 M 可恢复正常功能"
+  known_pitfalls:
+    - "体外有效 ≠ 体内有效（药代动力学、组织分布）"
+    - "单一细胞系结果不可推广（需要多细胞系/患者来源样本验证）"
+    - "相关性 ≠ 因果性（GWAS 信号需要功能验证）"
+    - "小鼠模型 ≠ 人类疾病（种属差异）"
+    - "统计显著 ≠ 临床意义（效应量和临床终点）"
+  gold_standard_methods:
+    - "CRISPR 基因敲除/敲入验证靶点"
+    - "患者来源类器官 (PDO) 药效验证"
+    - "多组学整合分析（转录组+蛋白组+代谢组）"
+    - "剂量-反应曲线 + IC50 计算"
+    - "异种移植模型 (PDX) 体内验证"
